@@ -1,0 +1,2144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>いい人だけど太ってる</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: DotGothic16 & M PLUS Rounded 1c -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #1e1b2e;
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      touch-action: none;
+    }
+
+    .font-pixel {
+      font-family: 'DotGothic16', sans-serif;
+    }
+
+    /* RPG風ウィンドウ枠 */
+    .rpg-window {
+      background: linear-gradient(180deg, rgba(28, 33, 62, 0.96) 0%, rgba(16, 19, 38, 0.98) 100%);
+      border: 3px solid #fff8e7;
+      box-shadow: 0 0 0 3px #2b2440, 0 10px 25px rgba(0, 0, 0, 0.65);
+      border-radius: 14px;
+      color: #fffdf7;
+    }
+
+    /* わた君用のキラッキラ枠 */
+    .watakun-glow {
+      border: 3px solid #ff66d9;
+      box-shadow: 0 0 15px #ff66d9, 0 0 30px #ffe600, inset 0 0 10px #fff;
+      animation: prismPulse 2s infinite alternate;
+    }
+
+    @keyframes prismPulse {
+      0% { filter: hue-rotate(0deg) brightness(1.02); transform: scale(1); }
+      100% { filter: hue-rotate(25deg) brightness(1.08); transform: scale(1.03); }
+    }
+
+    /* タイトルロゴアニメーション */
+    .title-float {
+      animation: floatLogo 2.8s ease-in-out infinite;
+    }
+
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-7px) rotate(1deg); }
+    }
+
+    /* バーチャルパッドのボタン演出 */
+    .dpad-btn {
+      background: radial-gradient(circle at 35% 35%, #5b648a, #323752);
+      border: 2px solid #9aa4d4;
+      box-shadow: 0 4px 0 #1b1e30, 0 6px 10px rgba(0,0,0,0.45);
+      transition: transform 0.06s, box-shadow 0.06s;
+    }
+    .dpad-btn:active, .dpad-btn.active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #1b1e30;
+      background: radial-gradient(circle at 35% 35%, #7c87b8, #464d70);
+    }
+
+    .action-btn-a {
+      background: radial-gradient(circle at 30% 30%, #ff7eb3, #d9387a);
+      border: 3px solid #ffd1e6;
+      box-shadow: 0 5px 0 #821743, 0 8px 14px rgba(0,0,0,0.5);
+    }
+    .action-btn-a:active, .action-btn-a.active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #821743;
+    }
+
+    .action-btn-b {
+      background: radial-gradient(circle at 30% 30%, #ffd15c, #e09119);
+      border: 3px solid #fff0bd;
+      box-shadow: 0 5px 0 #875105, 0 8px 14px rgba(0,0,0,0.5);
+    }
+    .action-btn-b:active, .action-btn-b.active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #875105;
+    }
+
+    /* スクロールバー非表示 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* キラキラパーティクル */
+    @keyframes sparkleSpin {
+      0% { transform: scale(0.8) rotate(0deg); opacity: 0.7; }
+      50% { transform: scale(1.2) rotate(180deg); opacity: 1; }
+      100% { transform: scale(0.8) rotate(360deg); opacity: 0.7; }
+    }
+    .sparkle-badge {
+      animation: sparkleSpin 4s linear infinite;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-between w-full h-full bg-[#1e1b2e] text-white overflow-hidden">
+
+  <!-- ==================== タイトル画面 ==================== -->
+  <div id="title-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-between p-4 sm:p-6 bg-gradient-to-b from-[#2b3a67] via-[#4a4e8c] to-[#ff9ebb] overflow-y-auto">
+    <!-- 背景装飾 -->
+    <div class="w-full max-w-2xl flex justify-between items-center text-xs sm:text-sm opacity-90">
+      <span class="bg-black/30 px-3 py-1 rounded-full font-pixel border border-white/20">❤ ほのぼの優しさRPG</span>
+      <button id="title-sound-btn" class="bg-black/40 hover:bg-black/60 px-3 py-1 rounded-full border border-white/30 flex items-center gap-1 transition">
+        <span id="title-sound-icon">🔊</span> <span>サウンドON</span>
+      </button>
+    </div>
+
+    <!-- メインロゴエリア -->
+    <div class="flex flex-col items-center text-center my-2 sm:my-4 title-float">
+      <div class="inline-block bg-yellow-300 text-amber-950 font-black text-xs sm:text-sm px-4 py-1 rounded-full shadow-md mb-2 border-2 border-white">
+        ✨ 心は特盛！優しさフルコース・アドベンチャー ✨
+      </div>
+      <h1 class="font-pixel text-4xl sm:text-6xl font-black tracking-wider text-white drop-shadow-[0_5px_0_#3b1d5e]" style="-webkit-text-stroke: 1.5px #3b1d5e;">
+        いい人だけど太ってる
+      </h1>
+      <p class="mt-2 text-xs sm:text-base text-yellow-100 font-bold drop-shadow">
+        〜 ゆんゆん丸とウンチェ・ムン・ムンの奇跡 〜
+      </p>
+    </div>
+
+    <!-- キャラクター紹介カード群 -->
+    <div class="w-full max-w-3xl bg-black/35 backdrop-blur-md rounded-2xl p-3 sm:p-4 border-2 border-white/30 shadow-xl my-1">
+      <p class="text-center text-xs sm:text-sm font-bold text-pink-200 mb-2">★ 登場キャラクター ★</p>
+      <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
+        <!-- ゆんゆん丸 -->
+        <div class="bg-white/15 rounded-xl p-2 flex flex-col items-center border border-white/20">
+          <canvas id="preview-yunyun" width="48" height="48" class="w-11 h-11 sm:w-12 sm:h-12 mb-1"></canvas>
+          <span class="font-bold text-xs text-lime-200">ゆんゆん丸</span>
+          <span class="text-[10px] text-white/80 leading-tight">心優しい主人公</span>
+        </div>
+        <!-- ウンチェ -->
+        <div class="bg-white/15 rounded-xl p-2 flex flex-col items-center border border-white/20">
+          <canvas id="preview-eunchae" width="48" height="48" class="w-11 h-11 sm:w-12 sm:h-12 mb-1"></canvas>
+          <span class="font-bold text-xs text-pink-200">ウンチェ</span>
+          <span class="text-[10px] text-white/80 leading-tight">笑顔のヒロイン</span>
+        </div>
+        <!-- わた君（添付画像使用） -->
+        <div class="bg-gradient-to-b from-pink-500/40 to-yellow-400/40 rounded-xl p-2 flex flex-col items-center border-2 border-yellow-300 shadow">
+          <img src="watakun2.png" alt="わた君" onerror="this.src='https://placehold.co/96x96/ff66d9/ffffff?text=%E3%82%8F%E3%81%9F%E5%90%9B'" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover border-2 border-white mb-1 watakun-glow" />
+          <span class="font-bold text-xs text-yellow-200">わた君</span>
+          <span class="text-[10px] text-white leading-tight">虹の妖精王!?</span>
+        </div>
+        <!-- モチミツ -->
+        <div class="bg-white/15 rounded-xl p-2 flex flex-col items-center border border-white/20">
+          <canvas id="preview-mochimitsu" width="48" height="48" class="w-11 h-11 sm:w-12 sm:h-12 mb-1"></canvas>
+          <span class="font-bold text-xs text-amber-200">モチミツ</span>
+          <span class="text-[10px] text-white/80 leading-tight">おもち甘党男子</span>
+        </div>
+        <!-- ペタッチ -->
+        <div class="bg-white/15 rounded-xl p-2 flex flex-col items-center border border-white/20">
+          <canvas id="preview-petacchi" width="48" height="48" class="w-11 h-11 sm:w-12 sm:h-12 mb-1"></canvas>
+          <span class="font-bold text-xs text-sky-200">ペタッチ</span>
+          <span class="text-[10px] text-white/80 leading-tight">マイペース探索家</span>
+        </div>
+        <!-- ブリンソン -->
+        <div class="bg-white/15 rounded-xl p-2 flex flex-col items-center border border-white/20">
+          <canvas id="preview-brinson" width="48" height="48" class="w-11 h-11 sm:w-12 sm:h-12 mb-1"></canvas>
+          <span class="font-bold text-xs text-orange-300">ブリンソン</span>
+          <span class="text-[10px] text-white/80 leading-tight">熱血人情アニキ</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 遊び方 & スタートボタン -->
+    <div class="w-full max-w-md flex flex-col items-center gap-3 mb-2">
+      <div class="bg-black/40 rounded-xl px-4 py-2 text-xs text-center text-white/90 border border-white/20">
+        街のみんなを助けて <span class="text-pink-300 font-bold">「優しさハート」を100pt</span> 集め、<br>
+        北の丘で待つ <span class="text-yellow-300 font-bold">ウンチェ</span> に思いを伝えよう！
+      </div>
+      <button id="start-game-btn" class="w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 hover:from-pink-400 hover:to-amber-400 text-white font-pixel text-xl sm:text-2xl font-bold tracking-widest border-4 border-white shadow-[0_6px_0_#7a1c4b,0_12px_24px_rgba(0,0,0,0.5)] active:translate-y-1 transition cursor-pointer">
+        ▶ 冒険をはじめる！
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== メインゲーム画面 ==================== -->
+  <div id="game-screen" class="hidden flex-col w-full h-full max-w-4xl mx-auto relative">
+
+    <!-- 上部ステータスバー (HUD) -->
+    <header class="w-full px-2.5 py-1.5 sm:px-4 sm:py-2 bg-[#161426]/95 border-b-2 border-[#474173] flex flex-wrap items-center justify-between gap-1.5 z-20 shrink-0">
+      <!-- 優しさハートゲージ -->
+      <div class="flex items-center gap-2 bg-[#252140] px-2.5 py-1 rounded-xl border border-pink-400/50 flex-1 min-w-[145px]">
+        <span class="text-base sm:text-lg">💖</span>
+        <div class="flex-1">
+          <div class="flex justify-between text-[11px] sm:text-xs font-bold leading-none mb-1">
+            <span class="text-pink-300">優しさハート</span>
+            <span id="hud-kindness-text" class="font-pixel text-white">0 / 100</span>
+          </div>
+          <div class="w-full h-2.5 bg-black/60 rounded-full overflow-hidden border border-white/20">
+            <div id="hud-kindness-bar" class="h-full bg-gradient-to-r from-pink-500 via-rose-400 to-yellow-300 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 体重（幸福度）＆ 優しさオーラ -->
+      <div class="flex items-center gap-2 bg-[#252140] px-2.5 py-1 rounded-xl border border-amber-400/50">
+        <span class="text-base sm:text-lg" id="hud-body-emoji">🍙</span>
+        <div class="text-[11px] sm:text-xs leading-tight">
+          <div class="font-bold text-amber-200">
+            幸福体重: <span id="hud-weight" class="font-pixel text-white">88.0</span>kg
+          </div>
+          <div class="text-[10px] text-lime-300 font-bold" id="hud-aura-status">
+            優しさオーラ Lv.1 (標準)
+          </div>
+        </div>
+      </div>
+
+      <!-- サウンド＆アイテム一覧ボタン -->
+      <div class="flex items-center gap-1.5">
+        <button id="hud-bag-btn" class="bg-amber-500 hover:bg-amber-400 text-amber-950 font-bold text-xs px-2.5 py-1.5 rounded-xl border-2 border-amber-200 shadow active:translate-y-0.5 flex items-center gap-1">
+          <span>🎒</span>
+          <span class="hidden sm:inline">もちもの</span>
+          <span id="hud-item-count" class="bg-amber-950 text-amber-200 px-1.5 rounded-full text-[10px] font-pixel">1</span>
+        </button>
+        <button id="hud-sound-btn" class="bg-[#2e294e] hover:bg-[#3d3766] text-white text-xs p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl border border-white/30">
+          <span id="hud-sound-icon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- エリア名＆ミニガイドバー -->
+    <div class="w-full px-3 py-1 bg-black/50 text-[11px] sm:text-xs flex justify-between items-center text-yellow-100 z-10 shrink-0 border-b border-white/10">
+      <span id="hud-area-name" class="font-bold flex items-center gap-1">📍 ほのぼのタウン広場</span>
+      <span id="hud-quest-hint" class="text-pink-200 truncate max-w-[60%]">🎯 みんなに話しかけて優しさを届けよう！</span>
+    </div>
+
+    <!-- 中央ゲームキャンバスエリア -->
+    <div id="canvas-container" class="relative flex-1 w-full overflow-hidden bg-[#5c9e46] flex items-center justify-center">
+      <canvas id="game-canvas" class="block w-full h-full"></canvas>
+
+      <!-- フローティング通知（アイテム獲得・体重変化など） -->
+      <div id="toast-container" class="absolute top-3 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1.5 pointer-events-none w-[90%] max-w-md"></div>
+
+      <!-- もちもの（インベントリ）モーダル -->
+      <div id="bag-modal" class="hidden absolute inset-0 z-40 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="rpg-window w-full max-w-md p-4 flex flex-col max-h-[82%]">
+          <div class="flex justify-between items-center border-b border-white/20 pb-2 mb-3">
+            <h3 class="font-pixel text-lg text-amber-300 flex items-center gap-2">🎒 ゆんゆん丸のリュック</h3>
+            <button id="close-bag-btn" class="bg-white/15 hover:bg-white/25 px-3 py-1 rounded-lg text-xs font-bold">✕ とじる</button>
+          </div>
+          <p class="text-xs text-white/80 mb-2">食べ物を食べると元気＆優しさオーラがアップ！（※少し重くなります）</p>
+          <div id="bag-item-list" class="flex-1 overflow-y-auto space-y-2 pr-1 no-scrollbar">
+            <!-- JSで動的生成 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ミニゲーム（ブリンソンの優しさ気合いじゃんけん / 連打勝負）モーダル -->
+      <div id="minigame-modal" class="hidden absolute inset-0 z-40 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="rpg-window w-full max-w-md p-5 text-center border-orange-300">
+          <div class="inline-block bg-orange-500 text-white text-xs font-bold px-3 py-0.5 rounded-full mb-2">🔥 男気・優しさ勝負！</div>
+          <h3 id="mg-title" class="font-pixel text-xl text-yellow-300 mb-1">ブリンソンと熱血じゃんけん！</h3>
+          <p id="mg-desc" class="text-xs sm:text-sm text-white/90 mb-4">ブリンソンの熱い拳に、ゆんゆん丸の優しい心で勝利しよう！</p>
+          <div id="mg-status" class="bg-black/40 rounded-xl p-3 mb-4 font-pixel text-base text-pink-200">
+            さあ、出す手を選んでくれ！
+          </div>
+          <div id="mg-controls" class="grid grid-cols-3 gap-2">
+            <button data-hand="rock" class="mg-hand-btn bg-rose-600 hover:bg-rose-500 py-3 rounded-xl font-bold border-2 border-white shadow active:translate-y-0.5">✊ グー<br><span class="text-[10px] font-normal">熱い握り飯</span></button>
+            <button data-hand="scissors" class="mg-hand-btn bg-sky-600 hover:bg-sky-500 py-3 rounded-xl font-bold border-2 border-white shadow active:translate-y-0.5">✌️ チョキ<br><span class="text-[10px] font-normal">ピースサイン</span></button>
+            <button data-hand="paper" class="mg-hand-btn bg-emerald-600 hover:bg-emerald-500 py-3 rounded-xl font-bold border-2 border-white shadow active:translate-y-0.5">🖐️ パー<br><span class="text-[10px] font-normal">包み込む優しさ</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RPG風会話ウィンドウ -->
+      <div id="dialogue-box" class="hidden absolute bottom-2 left-2 right-2 sm:left-4 sm:right-4 z-30 rpg-window p-3 sm:p-4">
+        <div class="flex gap-3 items-start">
+          <!-- 話者ポートレート枠 -->
+          <div id="dialogue-portrait-wrap" class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-black/50 border-2 border-white/60 shrink-0 overflow-hidden flex items-center justify-center relative">
+            <canvas id="dialogue-portrait-canvas" width="80" height="80" class="w-full h-full"></canvas>
+            <img id="dialogue-portrait-img" src="watakun2.png" alt="わた君" onerror="this.src='https://placehold.co/96x96/ff66d9/ffffff?text=%E3%82%8F%E3%81%9F%E5%90%9B'" class="hidden w-full h-full object-cover" />
+          </div>
+
+          <!-- テキスト＆選択肢 -->
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between mb-1">
+              <span id="dialogue-speaker" class="font-pixel text-sm sm:text-base font-bold text-yellow-300 bg-white/10 px-2.5 py-0.5 rounded-md">ゆんゆん丸</span>
+              <span class="text-[10px] text-white/60 font-pixel">Aボタン / Enterで次へ ▼</span>
+            </div>
+            <p id="dialogue-text" class="text-xs sm:text-sm leading-relaxed text-white min-h-[3.2em] whitespace-pre-line"></p>
+
+            <!-- 選択肢エリア -->
+            <div id="dialogue-choices" class="hidden mt-2 flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 下部バーチャルコントローラー（スマホ・タブレット・マウス操作対応） -->
+    <footer id="virtual-controls" class="w-full bg-[#161426] border-t-2 border-[#39335c] px-4 py-2.5 sm:py-3 flex items-center justify-between shrink-0 z-20">
+      <!-- 左側：十字キー (D-Pad) -->
+      <div class="relative w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center">
+        <!-- 上 -->
+        <button id="btn-up" class="dpad-btn absolute top-0 left-1/2 -translate-x-1/2 w-11 h-11 sm:w-12 sm:h-12 rounded-t-xl flex items-center justify-center text-white text-lg font-bold" aria-label="上">▲</button>
+        <!-- 下 -->
+        <button id="btn-down" class="dpad-btn absolute bottom-0 left-1/2 -translate-x-1/2 w-11 h-11 sm:w-12 sm:h-12 rounded-b-xl flex items-center justify-center text-white text-lg font-bold" aria-label="下">▼</button>
+        <!-- 左 -->
+        <button id="btn-left" class="dpad-btn absolute left-0 top-1/2 -translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 rounded-l-xl flex items-center justify-center text-white text-lg font-bold" aria-label="左">◀</button>
+        <!-- 右 -->
+        <button id="btn-right" class="dpad-btn absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 rounded-r-xl flex items-center justify-center text-white text-lg font-bold" aria-label="右">▶</button>
+        <!-- 中央装飾 -->
+        <div class="w-9 h-9 sm:w-10 sm:h-10 bg-[#25293d] rounded-md border border-white/10"></div>
+      </div>
+
+      <!-- 中央：操作ガイド（PC/スマホ共通） -->
+      <div class="hidden sm:flex flex-col items-center text-center text-xs text-white/70 gap-1">
+        <span class="bg-white/10 px-3 py-1 rounded-full">移動：十字キー / WASD</span>
+        <span class="bg-white/10 px-3 py-1 rounded-full">話す・調べる：A / Enter / Space</span>
+        <span class="bg-white/10 px-3 py-1 rounded-full">ダッシュ・もちもの：B / Shift</span>
+      </div>
+
+      <!-- 右側：A / B アクションボタン -->
+      <div class="flex items-center gap-3 sm:gap-4 pr-1">
+        <div class="flex flex-col items-center gap-1 mt-5">
+          <button id="btn-b" class="action-btn-b w-14 h-14 sm:w-16 sm:h-16 rounded-full flex flex-col items-center justify-center text-amber-950 font-black leading-none">
+            <span class="text-lg sm:text-xl font-pixel">B</span>
+            <span class="text-[9px] sm:text-[10px]">ダッシュ/鞄</span>
+          </button>
+        </div>
+        <div class="flex flex-col items-center gap-1 -mt-4">
+          <button id="btn-a" class="action-btn-a w-16 h-16 sm:w-18 sm:h-18 rounded-full flex flex-col items-center justify-center text-white font-black leading-none">
+            <span class="text-xl sm:text-2xl font-pixel">A</span>
+            <span class="text-[10px] sm:text-[11px]">話す/調べる</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== エンディング画面 ==================== -->
+  <div id="ending-screen" class="hidden fixed inset-0 z-50 flex-col items-center justify-between p-4 sm:p-6 bg-gradient-to-b from-[#ff7eb3] via-[#ff758c] to-[#ffd166] overflow-y-auto text-center">
+    <div class="mt-2">
+      <span class="bg-white text-pink-600 font-black text-xs sm:text-sm px-4 py-1 rounded-full shadow">🎉 HAPPY ENDING 🎉</span>
+      <h2 class="font-pixel text-3xl sm:text-5xl font-black text-white mt-3 drop-shadow-[0_4px_0_#8f1d4e]">
+        いい人だけど太ってる<br><span class="text-2xl sm:text-3xl text-yellow-200">〜 最高のハッピーエンド 〜</span>
+      </h2>
+    </div>
+
+    <!-- エンディング記念イラスト風カード -->
+    <div class="rpg-window max-w-xl w-full p-4 sm:p-6 my-3 border-yellow-300">
+      <div class="flex items-center justify-center gap-4 mb-4">
+        <div class="flex flex-col items-center">
+          <canvas id="ending-yunyun" width="64" height="64" class="w-16 h-16 bg-white/10 rounded-full p-1 border-2 border-lime-300"></canvas>
+          <span class="text-xs font-bold text-lime-200 mt-1">ゆんゆん丸</span>
+        </div>
+        <div class="text-3xl animate-bounce">💖</div>
+        <div class="flex flex-col items-center">
+          <canvas id="ending-eunchae" width="64" height="64" class="w-16 h-16 bg-white/10 rounded-full p-1 border-2 border-pink-300"></canvas>
+          <span class="text-xs font-bold text-pink-200 mt-1">ウンチェ</span>
+        </div>
+        <div class="flex flex-col items-center">
+          <img src="watakun2.png" alt="わた君" onerror="this.src='https://placehold.co/96x96/ff66d9/ffffff?text=%E3%82%8F%E3%81%9F%E5%90%9B'" class="w-16 h-16 rounded-full object-cover border-2 border-yellow-300 watakun-glow" />
+          <span class="text-xs font-bold text-yellow-200 mt-1">祝福のわた君</span>
+        </div>
+      </div>
+
+      <p id="ending-story-text" class="text-xs sm:text-sm leading-relaxed text-white/95 mb-4 text-left bg-black/30 p-3.5 rounded-xl border border-white/15">
+        <!-- JSで最終スコアに応じて変化するメッセージを表示 -->
+      </p>
+
+      <div class="grid grid-cols-2 gap-2 text-xs sm:text-sm font-pixel bg-white/10 p-3 rounded-xl">
+        <div>最終優しさハート：<span id="end-kindness" class="text-pink-300 font-bold">100</span> pt</div>
+        <div>最終幸福体重：<span id="end-weight" class="text-amber-300 font-bold">92.5</span> kg</div>
+      </div>
+    </div>
+
+    <button id="replay-btn" class="mb-4 px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-pixel text-lg sm:text-xl font-bold border-4 border-white shadow-[0_5px_0_#2a2359] active:translate-y-1 transition cursor-pointer">
+      🔄 もういちど冒険する
+    </button>
+  </div>
+
+  <!-- ==================== ゲームロジック (JavaScript) ==================== -->
+  <script>
+    /**
+     * ============================================================================
+     * 1. サウンドシステム (Web Audio API によるレトロピコピコSE & BGM)
+     * ============================================================================
+     */
+    class SoundSystem {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.bgmInterval = null;
+        this.bgmStep = 0;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        if (!this.enabled) {
+          this.stopBgm();
+        } else {
+          this.init();
+          if (gameState.screen === 'game') this.startBgm();
+        }
+        return this.enabled;
+      }
+
+      playTone(freq, type = 'square', duration = 0.1, vol = 0.08, slideTo = null) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      playBlip() {
+        this.playTone(580, 'square', 0.045, 0.04);
+      }
+
+      playConfirm() {
+        this.playTone(523.25, 'square', 0.07, 0.08);
+        setTimeout(() => this.playTone(783.99, 'square', 0.12, 0.08), 65);
+      }
+
+      playEat() {
+        this.playTone(320, 'triangle', 0.08, 0.12, 480);
+        setTimeout(() => this.playTone(420, 'triangle', 0.1, 0.12, 640), 90);
+      }
+
+      playHeart() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => {
+          setTimeout(() => this.playTone(n, 'triangle', 0.14, 0.1), i * 75);
+        });
+      }
+
+      playWatakunMagic() {
+        const notes = [659, 880, 1174, 1318, 1567, 2093];
+        notes.forEach((n, i) => {
+          setTimeout(() => this.playTone(n, 'sine', 0.18, 0.1), i * 55);
+        });
+      }
+
+      startBgm() {
+        if (!this.enabled || this.bgmInterval) return;
+        this.init();
+        // ほのぼのRPG風メロディ（周波数配列）
+        const melody = [
+          523.25, 0, 659.25, 783.99, 659.25, 0, 523.25, 0,
+          587.33, 0, 698.46, 880.00, 783.99, 0, 659.25, 0,
+          523.25, 0, 659.25, 783.99, 1046.5, 0, 880.00, 783.99,
+          659.25, 587.33, 523.25, 587.33, 523.25, 0, 0, 0
+        ];
+        this.bgmStep = 0;
+        this.bgmInterval = setInterval(() => {
+          if (!this.enabled || gameState.screen !== 'game') return;
+          const freq = melody[this.bgmStep % melody.length];
+          if (freq > 0) {
+            this.playTone(freq, 'triangle', 0.16, 0.035);
+          }
+          this.bgmStep++;
+        }, 230);
+      }
+
+      stopBgm() {
+        if (this.bgmInterval) {
+          clearInterval(this.bgmInterval);
+          this.bgmInterval = null;
+        }
+      }
+    }
+
+    const sound = new SoundSystem();
+
+    /**
+     * ============================================================================
+     * 2. 画像アセット読み込み (わた君の添付画像 watakun2.png)
+     * ============================================================================
+     */
+    const watakunImg = new Image();
+    watakunImg.src = 'watakun2.png';
+    let watakunImgLoaded = false;
+    watakunImg.onload = () => { watakunImgLoaded = true; };
+    watakunImg.onerror = () => {
+      // 万が一ローカル画像が読み込めない場合のフォールバック
+      watakunImg.src = 'https://placehold.co/128x128/ff66d9/ffffff?text=%E3%82%8F%E3%81%9F%E5%90%9B';
+    };
+
+    /**
+     * ============================================================================
+     * 3. キャラクター描画ユーティリティ (ドット絵/イラスト風スプライト)
+     * ============================================================================
+     */
+    function drawCharacterSprite(ctx, charId, x, y, size, frame = 0, auraLevel = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      const bounce = Math.sin(frame * 0.22) * (size * 0.05);
+      const s = size;
+
+      // 優しさオーラ（主人公ゆんゆん丸のみレベルに応じて輝く）
+      if (charId === 'yunyun' && auraLevel >= 2) {
+        const grad = ctx.createRadialGradient(0, 0, s * 0.15, 0, 0, s * (0.55 + auraLevel * 0.1));
+        grad.addColorStop(0, 'rgba(255, 240, 120, 0.55)');
+        grad.addColorStop(0.6, 'rgba(255, 130, 200, 0.25)');
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, s * (0.55 + auraLevel * 0.1), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 足元の影
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(0, s * 0.36, s * 0.32, s * 0.12, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (charId === 'watakun') {
+        // わた君：プリクラ風キラッキラオーラ ＋ 添付画像アイコン
+        const glowR = s * 0.52 + Math.sin(frame * 0.15) * 3;
+        const prism = ctx.createRadialGradient(0, -s * 0.05, s * 0.1, 0, -s * 0.05, glowR);
+        prism.addColorStop(0, '#fff700');
+        prism.addColorStop(0.5, '#ff55d8');
+        prism.addColorStop(1, 'rgba(255, 102, 217, 0)');
+        ctx.fillStyle = prism;
+        ctx.beginPath();
+        ctx.arc(0, -s * 0.05 + bounce, glowR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 丸く切り抜いてwatakun2.pngを描画
+        const r = s * 0.4;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, -s * 0.05 + bounce, r, 0, Math.PI * 2);
+        ctx.clip();
+        if (watakunImg.complete && watakunImg.naturalWidth > 0) {
+          ctx.drawImage(watakunImg, -r, -s * 0.05 + bounce - r, r * 2, r * 2);
+        } else {
+          ctx.fillStyle = '#ff66d9';
+          ctx.fillRect(-r, -r, r * 2, r * 2);
+        }
+        ctx.restore();
+
+        // 金色の枠線と王冠マーク
+        ctx.strokeStyle = '#ffe600';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, -s * 0.05 + bounce, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // キラキラ星
+        ctx.fillStyle = '#fff';
+        ctx.font = `${Math.floor(s * 0.28)}px sans-serif`;
+        ctx.fillText('✨', -s * 0.48, -s * 0.25 + bounce);
+        ctx.fillText('👑', -s * 0.14, -s * 0.42 + bounce);
+      } else if (charId === 'yunyun') {
+        // 主人公「ゆんゆん丸」：ふくよかで愛嬌のある緑ベストの青年
+        // ぽっちゃりボディ（白いTシャツ＋緑のベスト）
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.ellipse(0, s * 0.12 + bounce, s * 0.34, s * 0.26, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 緑のベスト
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.ellipse(-s * 0.15, s * 0.12 + bounce, s * 0.14, s * 0.23, -0.1, 0, Math.PI * 2);
+        ctx.ellipse(s * 0.15, s * 0.12 + bounce, s * 0.14, s * 0.23, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 丸くて優しい顔
+        ctx.fillStyle = '#ffdfc4';
+        ctx.beginPath();
+        ctx.arc(0, -s * 0.16 + bounce, s * 0.24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 黒髪（やさしいマッシュヘア）
+        ctx.fillStyle = '#292524';
+        ctx.beginPath();
+        ctx.arc(0, -s * 0.21 + bounce, s * 0.24, Math.PI, Math.PI * 2);
+        ctx.fill();
+
+        // ほっぺ＆にっこり目
+        ctx.fillStyle = '#fca5a5';
+        ctx.beginPath();
+        ctx.arc(-s * 0.13, -s * 0.12 + bounce, s * 0.045, 0, Math.PI * 2);
+        ctx.arc(s * 0.13, -s * 0.12 + bounce, s * 0.045, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#1c1917';
+        ctx.beginPath();
+        ctx.arc(-s * 0.08, -s * 0.16 + bounce, s * 0.028, 0, Math.PI * 2);
+        ctx.arc(s * 0.08, -s * 0.16 + bounce, s * 0.028, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 優しい笑顔の口
+        ctx.strokeStyle = '#7c2d12';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(0, -s * 0.11 + bounce, s * 0.06, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+      } else if (charId === 'eunchae') {
+        // ヒロイン「ウンチェ」：明るくキラキラした笑顔の美少女
+        // ピンクのワンピース
+        ctx.fillStyle = '#f472b6';
+        ctx.beginPath();
+        ctx.moveTo(0, -s * 0.05 + bounce);
+        ctx.lineTo(-s * 0.24, s * 0.32 + bounce);
+        ctx.lineTo(s * 0.24, s * 0.32 + bounce);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#831843';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // ロングヘア（茶髪〜栗色）
+        ctx.fillStyle = '#5c3a21';
+        ctx.beginPath();
+        ctx.arc(0, -s * 0.16 + bounce, s * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 顔
+        ctx.fillStyle = '#ffe8d6';
+        ctx.beginPath();
+        ctx.arc(0, -s * 0.16 + bounce, s * 0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 前髪＆ハートヘアピン
+        ctx.fillStyle = '#5c3a21';
+        ctx.beginPath();
+        ctx.arc(0, -s * 0.2 + bounce, s * 0.2, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(s * 0.13, -s * 0.27 + bounce, s * 0.045, 0, Math.PI * 2);
+        ctx.fill();
+
+        // キラキラの目と笑顔
+        ctx.fillStyle = '#1e1b4b';
+        ctx.beginPath();
+        ctx.arc(-s * 0.07, -s * 0.15 + bounce, s * 0.028, 0, Math.PI * 2);
+        ctx.arc(s * 0.07, -s * 0.15 + bounce, s * 0.028, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.arc(0, -s * 0.09 + bounce, s * 0.05, 0, Math.PI);
+        ctx.fill();
+      } else if (charId === 'mochimitsu') {
+        // 「モチミツ」：おもちのようにぷにぷにした甘党キャラ
+        ctx.fillStyle = '#fffbeb';
+        ctx.strokeStyle = '#92400e';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(0, s * 0.05 + bounce, s * 0.34, s * 0.28, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 頭の上のミカン（鏡餅風ベレー）
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath();
+        ctx.arc(0, -s * 0.25 + bounce, s * 0.09, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#16a34a';
+        ctx.fillRect(-2, -s * 0.36 + bounce, 4, 5);
+
+        // とろ〜り笑顔
+        ctx.fillStyle = '#451a03';
+        ctx.beginPath();
+        ctx.arc(-s * 0.1, -s * 0.02 + bounce, s * 0.025, 0, Math.PI * 2);
+        ctx.arc(s * 0.1, -s * 0.02 + bounce, s * 0.025, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.arc(0, s * 0.06 + bounce, s * 0.06, 0, Math.PI);
+        ctx.fill();
+      } else if (charId === 'petacchi') {
+        // 「ペタッチ」：ぺたぺた歩く水色の不思議なハットキャラ
+        ctx.fillStyle = '#38bdf8';
+        ctx.strokeStyle = '#0c4a6e';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-s * 0.24, -s * 0.2 + bounce, s * 0.48, s * 0.48, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        // 探検帽
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.ellipse(0, -s * 0.22 + bounce, s * 0.3, s * 0.08, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // マイペースな目と口
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-s * 0.12, -s * 0.06 + bounce, s * 0.07, 3);
+        ctx.fillRect(s * 0.05, -s * 0.06 + bounce, s * 0.07, 3);
+        ctx.beginPath();
+        ctx.arc(0, s * 0.06 + bounce, s * 0.04, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (charId === 'brinson') {
+        // 「ブリンソン」：ちょっと強面だけど熱い男気あふれるアニキ
+        ctx.fillStyle = '#ea580c';
+        ctx.strokeStyle = '#431407';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-s * 0.28, -s * 0.08 + bounce, s * 0.56, s * 0.4, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // 顔＆リーゼント風ヘア
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath();
+        ctx.arc(0, -s * 0.18 + bounce, s * 0.21, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#1c1917';
+        ctx.beginPath();
+        ctx.ellipse(0, -s * 0.34 + bounce, s * 0.22, s * 0.1, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 凛々しい眉毛とニカッとした歯
+        ctx.strokeStyle = '#1c1917';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.13, -s * 0.23 + bounce);
+        ctx.lineTo(-s * 0.03, -s * 0.19 + bounce);
+        ctx.moveTo(s * 0.13, -s * 0.23 + bounce);
+        ctx.lineTo(s * 0.03, -s * 0.19 + bounce);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(-s * 0.08, -s * 0.1 + bounce, s * 0.16, s * 0.06);
+      }
+
+      ctx.restore();
+    }
+
+    // タイトル・エンディング画面用のミニプレビュー描画
+    function renderStaticPreviews() {
+      const ids = ['yunyun', 'eunchae', 'mochimitsu', 'petacchi', 'brinson'];
+      ids.forEach(id => {
+        const c = document.getElementById(`preview-${id}`);
+        if (c) {
+          const ctx = c.getContext('2d');
+          ctx.clearRect(0, 0, c.width, c.height);
+          drawCharacterSprite(ctx, id, 24, 26, 42, 0, 1);
+        }
+      });
+
+      const endY = document.getElementById('ending-yunyun');
+      if (endY) {
+        const ctx = endY.getContext('2d');
+        ctx.clearRect(0, 0, 64, 64);
+        drawCharacterSprite(ctx, 'yunyun', 32, 36, 54, 0, 3);
+      }
+      const endE = document.getElementById('ending-eunchae');
+      if (endE) {
+        const ctx = endE.getContext('2d');
+        ctx.clearRect(0, 0, 64, 64);
+        drawCharacterSprite(ctx, 'eunchae', 32, 36, 54, 0, 1);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 4. マップデータ＆アイテム・クエスト定義
+     * ============================================================================
+     * タイルID:
+     * 0: 草原, 1: 石畳の道, 2: 木（通行不可）, 3: 花畑, 4: 水辺/池（通行不可）,
+     * 5: レンガの建物壁（通行不可）, 6: 屋根（通行不可）, 7: 木の橋,
+     * 8: ウンチェの丘のピンクタイル, 9: 看板/ベンチ（調べられる）
+     */
+    const MAP_COLS = 26;
+    const MAP_ROWS = 24;
+    const TILE_SIZE = 44;
+
+    const rawMap = [
+      "22222222222222222222222222",
+      "23333333388888888333333332",
+      "23333333888888888833333332",
+      "23333333888811888833333332",
+      "22222222333311333322222222",
+      "20000002220011002220000002",
+      "20555500000011000000555502",
+      "20566500330011003300566502",
+      "20555500000011000000555502",
+      "20011000001111110000011002",
+      "20011111111111111111111002",
+      "20011000001191110000011002",
+      "20011003301111110330011002",
+      "20011000000011000000011002",
+      "24477444444477444444477442",
+      "24477444444477444444477442",
+      "20011000000011000000011002",
+      "20011111111111111111111002",
+      "20011000330011003300011002",
+      "20555500000011000000555502",
+      "20566500000011000000566502",
+      "20000000333011033300000002",
+      "23333333333311333333333332",
+      "22222222222222222222222222"
+    ];
+
+    const mapGrid = rawMap.map(row => row.split('').map(Number));
+
+    // 通行可能判定
+    function isTileWalkable(col, row) {
+      if (col < 0 || col >= MAP_COLS || row < 0 || row >= MAP_ROWS) return false;
+      const t = mapGrid[row][col];
+      return t === 0 || t === 1 || t === 3 || t === 7 || t === 8;
+    }
+
+    // アイテムマスター
+    const ITEMS = {
+      onigiri: {
+        id: 'onigiri',
+        name: 'ママの特大おにぎり',
+        icon: '🍙',
+        desc: '具だくさんの愛情おにぎり。食べると幸福体重+1.5kg＆優しさオーラUP！',
+        weightGain: 1.5,
+        kindnessGain: 5,
+        edible: true
+      },
+      strawberry_cake: {
+        id: 'strawberry_cake',
+        name: 'ふわふわ苺ショート',
+        icon: '🍰',
+        desc: 'パン屋自慢の絶品ケーキ。モチミツの大好物！自分で食べることもできる。',
+        weightGain: 2.0,
+        kindnessGain: 8,
+        edible: true
+      },
+      clover_brooch: {
+        id: 'clover_brooch',
+        name: '四つ葉のブローチ',
+        icon: '🍀',
+        desc: 'ペタッチが草むらに落とした大切なブローチ。届けてあげよう！',
+        weightGain: 0,
+        kindnessGain: 0,
+        edible: false
+      },
+      rainbow_macaron: {
+        id: 'rainbow_macaron',
+        name: 'ウンチェ・ムン・ムンの虹マカロン',
+        icon: '🌈',
+        desc: 'わた君から授かった奇跡のスイーツ！食べると優しさハート+25＆体重+2.5kg！',
+        weightGain: 2.5,
+        kindnessGain: 25,
+        edible: true
+      },
+      love_bouquet: {
+        id: 'love_bouquet',
+        name: '勇気と優しさの花束',
+        icon: '💐',
+        desc: 'ウンチェに思いを伝えるための特別な花束。',
+        weightGain: 0,
+        kindnessGain: 0,
+        edible: false
+      }
+    };
+
+    // フィールド上のキラキラ探索ポイント（落ちているアイテム）
+    const fieldPickups = [
+      {
+        id: 'pickup_clover',
+        col: 21,
+        row: 21,
+        itemId: 'clover_brooch',
+        collected: false,
+        sparkleColor: '#4ade80',
+        msg: '草むらの中でキラリと光る「四つ葉のブローチ」を見つけた！\nペタッチの落とし物に違いない！'
+      },
+      {
+        id: 'pickup_cake',
+        col: 4,
+        row: 9,
+        itemId: 'strawberry_cake',
+        collected: false,
+        sparkleColor: '#f472b6',
+        msg: 'パン屋さんの親切な店主さんから「ふわふわ苺ショート」をお裾分けしてもらった！'
+      },
+      {
+        id: 'pickup_bouquet',
+        col: 21,
+        row: 9,
+        itemId: 'love_bouquet',
+        collected: false,
+        sparkleColor: '#fde047',
+        msg: 'お花屋さんから「勇気と優しさの花束」をプレゼントされた！\n「ゆんゆん丸くんの優しさなら、きっと気持ちが伝わるよ！」'
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 5. ゲーム状態管理 & NPCデータ
+     * ============================================================================
+     */
+    const gameState = {
+      screen: 'title', // 'title' | 'game' | 'ending'
+      kindness: 10,
+      maxKindness: 100,
+      weight: 88.0,
+      auraLevel: 1,
+      inventory: [
+        { itemId: 'onigiri', count: 2 }
+      ],
+      quests: {
+        mochimitsuDone: false,
+        petacchiDone: false,
+        brinsonDone: false,
+        watakunGifted: false
+      },
+      player: {
+        x: 12.5 * TILE_SIZE,
+        y: 12.5 * TILE_SIZE,
+        dir: 'down',
+        frame: 0,
+        moving: false
+      },
+      dialogue: {
+        active: false,
+        speaker: '',
+        charId: 'yunyun',
+        pages: [],
+        pageIndex: 0,
+        displayedText: '',
+        charIndex: 0,
+        choices: null,
+        onComplete: null
+      },
+      minigameActive: false,
+      bagOpen: false,
+      frameCount: 0
+    };
+
+    // NPC定義
+    const npcs = [
+      {
+        id: 'eunchae',
+        name: 'ウンチェ',
+        col: 12.5,
+        row: 2.3,
+        interact: () => startEunchaeDialogue()
+      },
+      {
+        id: 'watakun',
+        name: 'わた君',
+        col: 14.5,
+        row: 10.5,
+        interact: () => startWatakunDialogue()
+      },
+      {
+        id: 'mochimitsu',
+        name: 'モチミツ',
+        col: 7.5,
+        row: 10.5,
+        interact: () => startMochimitsuDialogue()
+      },
+      {
+        id: 'petacchi',
+        name: 'ペタッチ',
+        col: 6.5,
+        row: 17.5,
+        interact: () => startPetacchiDialogue()
+      },
+      {
+        id: 'brinson',
+        name: 'ブリンソン',
+        col: 18.5,
+        row: 17.5,
+        interact: () => startBrinsonDialogue()
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 6. ステータス・アイテム・通知ヘルパー
+     * ============================================================================
+     */
+    function addKindness(amount) {
+      gameState.kindness = Math.min(gameState.maxKindness, gameState.kindness + amount);
+      sound.playHeart();
+      showToast(`💖 優しさハート +${amount}pt！ (現在 ${gameState.kindness}pt)`, 'bg-pink-600/95 border-pink-200');
+      updateHUD();
+    }
+
+    function addWeight(amount) {
+      if (amount <= 0) return;
+      gameState.weight = Math.round((gameState.weight + amount) * 10) / 10;
+      if (gameState.weight >= 95) {
+        gameState.auraLevel = 3;
+      } else if (gameState.weight >= 91) {
+        gameState.auraLevel = 2;
+      } else {
+        gameState.auraLevel = 1;
+      }
+      showToast(`🍙 幸福体重 +${amount}kg！優しさオーラが濃くなった！`, 'bg-amber-600/95 border-amber-200');
+      updateHUD();
+    }
+
+    function addItem(itemId, count = 1) {
+      const existing = gameState.inventory.find(i => i.itemId === itemId);
+      if (existing) {
+        existing.count += count;
+      } else {
+        gameState.inventory.push({ itemId, count });
+      }
+      const item = ITEMS[itemId];
+      sound.playConfirm();
+      showToast(`🎁 「${item.name}」を手に入れた！`, 'bg-indigo-600/95 border-indigo-200');
+      updateHUD();
+    }
+
+    function removeItem(itemId, count = 1) {
+      const idx = gameState.inventory.findIndex(i => i.itemId === itemId);
+      if (idx !== -1) {
+        gameState.inventory[idx].count -= count;
+        if (gameState.inventory[idx].count <= 0) {
+          gameState.inventory.splice(idx, 1);
+        }
+        updateHUD();
+      }
+    }
+
+    function hasItem(itemId) {
+      const found = gameState.inventory.find(i => i.itemId === itemId);
+      return found && found.count > 0;
+    }
+
+    function showToast(text, colorClass = 'bg-slate-800/95 border-white/40') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `${colorClass} text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full border-2 shadow-lg transition-all duration-300 transform translate-y-0 opacity-100`;
+      el.textContent = text;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-10px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2400);
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-kindness-text').textContent = `${gameState.kindness} / ${gameState.maxKindness}`;
+      const pct = Math.min(100, (gameState.kindness / gameState.maxKindness) * 100);
+      document.getElementById('hud-kindness-bar').style.width = `${pct}%`;
+
+      document.getElementById('hud-weight').textContent = gameState.weight.toFixed(1);
+      const auraEl = document.getElementById('hud-aura-status');
+      const emojiEl = document.getElementById('hud-body-emoji');
+      if (gameState.auraLevel === 3) {
+        auraEl.textContent = '優しさオーラ Lv.3 (特盛包容力！)';
+        emojiEl.textContent = '🍰';
+      } else if (gameState.auraLevel === 2) {
+        auraEl.textContent = '優しさオーラ Lv.2 (ぽかぽか)';
+        emojiEl.textContent = '🍔';
+      } else {
+        auraEl.textContent = '優しさオーラ Lv.1 (標準)';
+        emojiEl.textContent = '🍙';
+      }
+
+      const totalItems = gameState.inventory.reduce((acc, cur) => acc + cur.count, 0);
+      document.getElementById('hud-item-count').textContent = totalItems;
+
+      // クエストヒント更新
+      const hintEl = document.getElementById('hud-quest-hint');
+      if (gameState.kindness >= 100) {
+        hintEl.textContent = '💖 優しさMAX！北の丘のウンチェに会いに行こう！';
+      } else {
+        hintEl.textContent = `🎯 残り ${100 - gameState.kindness}pt でウンチェに思いを伝えられる！`;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 7. RPG会話システム (タイプライター演出 + 選択肢 + 立ち絵)
+     * ============================================================================
+     */
+    function openDialogue({ speaker, charId, pages, choices = null, onComplete = null }) {
+      gameState.dialogue.active = true;
+      gameState.dialogue.speaker = speaker;
+      gameState.dialogue.charId = charId;
+      gameState.dialogue.pages = pages;
+      gameState.dialogue.pageIndex = 0;
+      gameState.dialogue.displayedText = '';
+      gameState.dialogue.charIndex = 0;
+      gameState.dialogue.choices = choices;
+      gameState.dialogue.onComplete = onComplete;
+
+      const box = document.getElementById('dialogue-box');
+      const speakerEl = document.getElementById('dialogue-speaker');
+      const choicesEl = document.getElementById('dialogue-choices');
+      const pCanvas = document.getElementById('dialogue-portrait-canvas');
+      const pImg = document.getElementById('dialogue-portrait-img');
+      const pWrap = document.getElementById('dialogue-portrait-wrap');
+
+      box.classList.remove('hidden');
+      speakerEl.textContent = speaker;
+      choicesEl.innerHTML = '';
+      choicesEl.classList.add('hidden');
+
+      // わた君の場合は添付画像 watakun2.png を立ち絵表示！
+      if (charId === 'watakun') {
+        pCanvas.classList.add('hidden');
+        pImg.classList.remove('hidden');
+        pWrap.classList.add('watakun-glow');
+      } else {
+        pImg.classList.add('hidden');
+        pCanvas.classList.remove('hidden');
+        pWrap.classList.remove('watakun-glow');
+        const ctx = pCanvas.getContext('2d');
+        ctx.clearRect(0, 0, 80, 80);
+        drawCharacterSprite(ctx, charId, 40, 44, 68, 0, gameState.auraLevel);
+      }
+
+      sound.playConfirm();
+    }
+
+    function advanceDialogue() {
+      const d = gameState.dialogue;
+      if (!d.active) return;
+
+      const currentFullText = d.pages[d.pageIndex];
+      // まだ文字送り途中なら一気に全文表示
+      if (d.charIndex < currentFullText.length) {
+        d.charIndex = currentFullText.length;
+        d.displayedText = currentFullText;
+        document.getElementById('dialogue-text').textContent = d.displayedText;
+        return;
+      }
+
+      // 最後のページで選択肢がある場合は選択肢ボタンを表示
+      if (d.pageIndex === d.pages.length - 1 && d.choices && d.choices.length > 0) {
+        const choicesEl = document.getElementById('dialogue-choices');
+        if (choicesEl.classList.contains('hidden')) {
+          renderDialogueChoices();
+        }
+        return;
+      }
+
+      // 次のページへ
+      if (d.pageIndex < d.pages.length - 1) {
+        d.pageIndex++;
+        d.charIndex = 0;
+        d.displayedText = '';
+        sound.playConfirm();
+      } else {
+        // 会話終了
+        closeDialogue();
+        if (d.onComplete) d.onComplete();
+      }
+    }
+
+    function renderDialogueChoices() {
+      const d = gameState.dialogue;
+      const choicesEl = document.getElementById('dialogue-choices');
+      choicesEl.innerHTML = '';
+      choicesEl.classList.remove('hidden');
+
+      d.choices.forEach(choice => {
+        const btn = document.createElement('button');
+        btn.className = 'bg-pink-600 hover:bg-pink-500 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl border-2 border-white shadow active:translate-y-0.5 transition';
+        btn.textContent = `▶ ${choice.label}`;
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          sound.playConfirm();
+          closeDialogue();
+          choice.action();
+        };
+        choicesEl.appendChild(btn);
+      });
+    }
+
+    function closeDialogue() {
+      gameState.dialogue.active = false;
+      document.getElementById('dialogue-box').classList.add('hidden');
+    }
+
+    /**
+     * ============================================================================
+     * 8. 各キャラクターのイベント＆クエストシナリオ
+     * ============================================================================
+     */
+    // ① わた君（添付画像 watakun2.png キャラ）
+    function startWatakunDialogue() {
+      sound.playWatakunMagic();
+      if (!gameState.quests.watakunGifted) {
+        openDialogue({
+          speaker: '✨ わた君 (ウンチェ・ムン・ムン) ✨',
+          charId: 'watakun',
+          pages: [
+            '「やっほー！ゆんゆん丸！！\nキラッキラの虹と王冠のパワー、受け取ってるぅ〜！？✌️👑✨」',
+            '「ボクは君の心の優しさ、ぜ〜んぶお見通しだよ！\nちょっとくらい太ってたって、そのふくよかなお腹には『特大の愛』が詰まってるんだから！」',
+            '「ウンチェちゃんは北の丘で君を待ってるよ！\nさあ、ボクから『ウンチェ・ムン・ムンの虹マカロン』と優しさパワーを授けよう！！」'
+          ],
+          onComplete: () => {
+            gameState.quests.watakunGifted = true;
+            addItem('rainbow_macaron', 1);
+            addKindness(25);
+          }
+        });
+      } else {
+        openDialogue({
+          speaker: '✨ わた君 (ウンチェ・ムン・ムン) ✨',
+          charId: 'watakun',
+          pages: [
+            '「ダブルピースで応援してるよ〜！✌️😆✌️\n街のみんなのお困りごとを解決して、優しさハートを100ptまで溜めるんだ！」',
+            '「もしリュックに食べ物が入っていたら、食べてみると優しさオーラがアップするかもよ〜？✨」'
+          ]
+        });
+      }
+    }
+
+    // ② モチミツ（甘党おもちキャラ）
+    function startMochimitsuDialogue() {
+      if (gameState.quests.mochimitsuDone) {
+        openDialogue({
+          speaker: 'モチミツ',
+          charId: 'mochimitsu',
+          pages: [
+            '「ぷにぷに〜♪ ゆんゆん丸くんにもらった苺ショート、ほっぺたが落ちそうなくらい美味しかったよ！\n君は本当に優しいなぁ〜！」'
+          ]
+        });
+        return;
+      }
+
+      if (hasItem('strawberry_cake')) {
+        openDialogue({
+          speaker: 'モチミツ',
+          charId: 'mochimitsu',
+          pages: [
+            '「くんくん……こ、この甘くて幸せな香りは『ふわふわ苺ショート』！！\nお腹がペコペコでおもちが萎みそうだったんだ…！分けてくれるの？」'
+          ],
+          choices: [
+            {
+              label: '笑顔で苺ショートをプレゼントする',
+              action: () => {
+                removeItem('strawberry_cake', 1);
+                gameState.quests.mochimitsuDone = true;
+                openDialogue({
+                  speaker: 'モチミツ',
+                  charId: 'mochimitsu',
+                  pages: [
+                    '「わぁぁっ！ありがとうゆんゆん丸くん！\n自分も食べたいだろうに、人に譲れるなんて最高にいい人だよ！」',
+                    '「お礼にボクの『優しさハート』をたっぷり受け取って〜！ぷにっ💖」'
+                  ],
+                  onComplete: () => addKindness(25)
+                });
+              }
+            },
+            {
+              label: 'ちょっと待っててね！',
+              action: () => {}
+            }
+          ]
+        });
+      } else {
+        openDialogue({
+          speaker: 'モチミツ',
+          charId: 'mochimitsu',
+          pages: [
+            '「うぅ〜、おもちなのに糖分不足で力がでないよぉ〜…。\n西のパン屋さんの近くにある『ふわふわ苺ショート』が食べられたら元気100倍なんだけどなぁ…」'
+          ]
+        });
+      }
+    }
+
+    // ③ ペタッチ（落とし物探しキャラ）
+    function startPetacchiDialogue() {
+      if (gameState.quests.petacchiDone) {
+        openDialogue({
+          speaker: 'ペタッチ',
+          charId: 'petacchi',
+          pages: [
+            '「ぺたぺた♪ 四つ葉のブローチのおかげで今日も絶好調だよ！\nゆんゆん丸くんの優しさ、ウンチェさんにも絶対届くペタ！」'
+          ]
+        });
+        return;
+      }
+
+      if (hasItem('clover_brooch')) {
+        openDialogue({
+          speaker: 'ペタッチ',
+          charId: 'petacchi',
+          pages: [
+            '「あーーっ！！それはボクが南東の花畑に落とした『四つ葉のブローチ』！！\nわざわざ拾ってきてくれたのペタ！？」'
+          ],
+          choices: [
+            {
+              label: '「はい、どうぞ！」と優しく手渡す',
+              action: () => {
+                removeItem('clover_brooch', 1);
+                gameState.quests.petacchiDone = true;
+                openDialogue({
+                  speaker: 'ペタッチ',
+                  charId: 'petacchi',
+                  pages: [
+                    '「感激ペタ〜！！見返りも求めずに探してくれるなんて、ゆんゆん丸くんは街一番のジェントルマンだよ！」',
+                    '「感謝の『優しさハート』を受け取ってほしいペタ〜！🍀✨」'
+                  ],
+                  onComplete: () => addKindness(25)
+                });
+              }
+            },
+            {
+              label: 'もう少し眺めてから渡す',
+              action: () => {}
+            }
+          ]
+        });
+      } else {
+        openDialogue({
+          speaker: 'ペタッチ',
+          charId: 'petacchi',
+          pages: [
+            '「ぺたぺた…困ったペタ…。\n橋を渡った南東の草むらで、大切な『四つ葉のブローチ』を落としちゃったんだ…。」',
+            '「キラッと光ってるはずなんだけど、一緒に探してくれると嬉しいペタ！」'
+          ]
+        });
+      }
+    }
+
+    // ④ ブリンソン（男気じゃんけんミニゲーム）
+    function startBrinsonDialogue() {
+      if (gameState.quests.brinsonDone) {
+        openDialogue({
+          speaker: 'ブリンソン',
+          charId: 'brinson',
+          pages: [
+            '「ガハハ！お前のその優しさと包容力、漢（おとこ）の俺から見ても惚れ惚れするぜ！\n胸を張ってウンチェのところへ行ってこい！！」'
+          ]
+        });
+        return;
+      }
+
+      openDialogue({
+        speaker: 'ブリンソン',
+        charId: 'brinson',
+        pages: [
+          '「おう、ゆんゆん丸！お前が『いい人だけど太ってる』と噂の優しい青年か！\nだがな、愛を伝えるには熱い気合いも必要だ！」',
+          '「俺と『男気・優しさじゃんけん』で勝負だ！\nお前の優しい心が俺の拳に勝てるか試させてもらうぜ！！」'
+        ],
+        choices: [
+          {
+            label: '「受けて立つ！」と勝負する',
+            action: () => openBrinsonMinigame()
+          },
+          {
+            label: '心の準備をしてからにする',
+            action: () => {}
+          }
+        ]
+      });
+    }
+
+    function openBrinsonMinigame() {
+      gameState.minigameActive = true;
+      const modal = document.getElementById('minigame-modal');
+      const statusEl = document.getElementById('mg-status');
+      statusEl.textContent = 'ブリンソン「さあ、どの手で勝負する！？」';
+      modal.classList.remove('hidden');
+    }
+
+    // ⑤ ヒロイン「ウンチェ」（エンディング判定）
+    function startEunchaeDialogue() {
+      if (gameState.kindness >= 100) {
+        openDialogue({
+          speaker: 'ウンチェ',
+          charId: 'eunchae',
+          pages: [
+            '「ゆんゆん丸くん……！\n街のみんなから聞いたよ。モチミツくんにも、ペタッチくんにも、ブリンソンさんにも、いつも一番に手を差し伸べていたって…！」',
+            '「わた君からも『世界で一番温かい心を持った青年が来るよ』って聞いてたの！」',
+            '「ゆんゆん丸くんのその優しい笑顔が大好き！\n……これからも、ずっと一緒に美味しいものを食べて笑っていようね！💖」'
+          ],
+          onComplete: () => triggerEnding()
+        });
+      } else {
+        openDialogue({
+          speaker: 'ウンチェ',
+          charId: 'eunchae',
+          pages: [
+            '「あ、ゆんゆん丸くん！こんにちは♪\nここからの景色、とっても綺麗でしょう？」',
+            `「街のみんなが困っているみたいだから、ぜひ助けてあげてね！\n（現在の優しさハート：${gameState.kindness} / 100 pt）」`
+          ]
+        });
+      }
+    }
+
+    function triggerEnding() {
+      gameState.screen = 'ending';
+      sound.stopBgm();
+      sound.playHeart();
+
+      document.getElementById('game-screen').classList.add('hidden');
+      const endScreen = document.getElementById('ending-screen');
+      endScreen.classList.remove('hidden');
+      endScreen.classList.add('flex');
+
+      document.getElementById('end-kindness').textContent = gameState.kindness;
+      document.getElementById('end-weight').textContent = gameState.weight.toFixed(1);
+
+      const bouquetNote = hasItem('love_bouquet')
+        ? 'さらに『勇気と優しさの花束』を差し出すと、ウンチェは嬉し涙を浮かべて大喜び！'
+        : 'ゆんゆん丸のまっすぐな優しさに、ウンチェは満面の笑顔で応えてくれました！';
+
+      document.getElementById('ending-story-text').textContent =
+        `街じゅうのみんなに優しさを届け、優しさハートを${gameState.kindness}pt集めたゆんゆん丸。` +
+        `${bouquetNote}\n` +
+        `幸福体重は${gameState.weight.toFixed(1)}kgになったけれど、その大きな体には誰にも負けない優しさと愛が詰まっています。` +
+        `わた君の「ウンチェ・ムン・ムン」の祝福の光に包まれ、二人はいつまでも幸せに暮らしましたとさ！`;
+    }
+
+    /**
+     * ============================================================================
+     * 9. もちもの（リュック）モーダル制御
+     * ============================================================================
+     */
+    function openBagModal() {
+      if (gameState.dialogue.active || gameState.minigameActive) return;
+      gameState.bagOpen = true;
+      sound.playConfirm();
+      renderBagList();
+      document.getElementById('bag-modal').classList.remove('hidden');
+    }
+
+    function closeBagModal() {
+      gameState.bagOpen = false;
+      document.getElementById('bag-modal').classList.add('hidden');
+    }
+
+    function renderBagList() {
+      const listEl = document.getElementById('bag-item-list');
+      listEl.innerHTML = '';
+
+      if (gameState.inventory.length === 0) {
+        listEl.innerHTML = '<p class="text-center text-white/60 text-xs py-6">リュックの中は空っぽです。</p>';
+        return;
+      }
+
+      gameState.inventory.forEach(entry => {
+        const item = ITEMS[entry.itemId];
+        const card = document.createElement('div');
+        card.className = 'bg-white/10 rounded-xl p-3 border border-white/20 flex items-center justify-between gap-2';
+
+        card.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-2xl shrink-0">${item.icon}</span>
+            <div class="min-w-0">
+              <div class="font-bold text-xs sm:text-sm text-yellow-200 truncate">${item.name} ×${entry.count}</div>
+              <div class="text-[11px] text-white/80 leading-snug">${item.desc}</div>
+            </div>
+          </div>
+        `;
+
+        if (item.edible) {
+          const eatBtn = document.createElement('button');
+          eatBtn.className = 'bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-black text-xs px-3 py-2 rounded-lg shrink-0 shadow active:translate-y-0.5';
+          eatBtn.textContent = 'もぐもぐ食べる';
+          eatBtn.onclick = () => {
+            sound.playEat();
+            removeItem(item.id, 1);
+            addWeight(item.weightGain);
+            addKindness(item.kindnessGain);
+            renderBagList();
+          };
+          card.appendChild(eatBtn);
+        } else {
+          const badge = document.createElement('span');
+          badge.className = 'text-[10px] bg-pink-500/30 border border-pink-300/40 text-pink-200 px-2 py-1 rounded-md shrink-0';
+          badge.textContent = '大切な品';
+          card.appendChild(badge);
+        }
+
+        listEl.appendChild(card);
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 10. 入力管理（PCキーボード ＆ スマホ仮想D-Pad / ボタン）
+     * ============================================================================
+     */
+    const inputState = {
+      up: false,
+      down: false,
+      left: false,
+      right: false,
+      dash: false
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (gameState.screen !== 'game') return;
+      const key = e.key.toLowerCase();
+
+      if (key === 'arrowup' || key === 'w') inputState.up = true;
+      if (key === 'arrowdown' || key === 's') inputState.down = true;
+      if (key === 'arrowleft' || key === 'a') inputState.left = true;
+      if (key === 'arrowright' || key === 'd') inputState.right = true;
+      if (key === 'shift') inputState.dash = true;
+
+      if (key === 'enter' || key === ' ') {
+        e.preventDefault();
+        handleActionA();
+      }
+      if (key === 'escape' || key === 'b') {
+        handleActionB();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      const key = e.key.toLowerCase();
+      if (key === 'arrowup' || key === 'w') inputState.up = false;
+      if (key === 'arrowdown' || key === 's') inputState.down = false;
+      if (key === 'arrowleft' || key === 'a') inputState.left = false;
+      if (key === 'arrowright' || key === 'd') inputState.right = false;
+      if (key === 'shift') inputState.dash = false;
+    });
+
+    function bindHoldButton(btnId, dirKey) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      const start = (e) => {
+        e.preventDefault();
+        sound.init();
+        inputState[dirKey] = true;
+        btn.classList.add('active');
+      };
+      const end = (e) => {
+        e.preventDefault();
+        inputState[dirKey] = false;
+        btn.classList.remove('active');
+      };
+      btn.addEventListener('touchstart', start, { passive: false });
+      btn.addEventListener('touchend', end, { passive: false });
+      btn.addEventListener('touchcancel', end, { passive: false });
+      btn.addEventListener('mousedown', start);
+      btn.addEventListener('mouseup', end);
+      btn.addEventListener('mouseleave', end);
+    }
+
+    bindHoldButton('btn-up', 'up');
+    bindHoldButton('btn-down', 'down');
+    bindHoldButton('btn-left', 'left');
+    bindHoldButton('btn-right', 'right');
+
+    // Aボタン（話す・調べる・会話送り）
+    function handleActionA() {
+      sound.init();
+      if (gameState.bagOpen) {
+        closeBagModal();
+        return;
+      }
+      if (gameState.minigameActive) return;
+
+      if (gameState.dialogue.active) {
+        advanceDialogue();
+        return;
+      }
+
+      // 近くのNPCまたはアイテムを調べる
+      const px = gameState.player.x;
+      const py = gameState.player.y;
+      const reach = TILE_SIZE * 1.45;
+
+      // 1. NPC判定
+      for (const npc of npcs) {
+        const nx = npc.col * TILE_SIZE;
+        const ny = npc.row * TILE_SIZE;
+        if (Math.hypot(px - nx, py - ny) <= reach) {
+          npc.interact();
+          return;
+        }
+      }
+
+      // 2. フィールドアイテム判定
+      for (const item of fieldPickups) {
+        if (item.collected) continue;
+        const ix = (item.col + 0.5) * TILE_SIZE;
+        const iy = (item.row + 0.5) * TILE_SIZE;
+        if (Math.hypot(px - ix, py - iy) <= reach) {
+          item.collected = true;
+          openDialogue({
+            speaker: 'ゆんゆん丸',
+            charId: 'yunyun',
+            pages: [item.msg],
+            onComplete: () => addItem(item.itemId, 1)
+          });
+          return;
+        }
+      }
+
+      // 3. 広場の中央看板判定
+      const signX = 12.5 * TILE_SIZE;
+      const signY = 11.5 * TILE_SIZE;
+      if (Math.hypot(px - signX, py - signY) <= reach) {
+        openDialogue({
+          speaker: 'ほのぼのタウン案内板',
+          charId: 'yunyun',
+          pages: [
+            '『ようこそ！ほのぼのタウンへ！』\n・北の丘：ウンチェの待つお花畑\n・中央広場：キラキラのわた君\n・西通り：モチミツ / 南東：花畑'
+          ]
+        });
+      }
+    }
+
+    // Bボタン（押している間ダッシュ / 短押しでリュック開閉）
+    let bPressTime = 0;
+    const btnB = document.getElementById('btn-b');
+    btnB.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      sound.init();
+      bPressTime = Date.now();
+      inputState.dash = true;
+      btnB.classList.add('active');
+    }, { passive: false });
+    btnB.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      inputState.dash = false;
+      btnB.classList.remove('active');
+      if (Date.now() - bPressTime < 260) {
+        handleActionB();
+      }
+    }, { passive: false });
+    btnB.addEventListener('mousedown', () => {
+      bPressTime = Date.now();
+      inputState.dash = true;
+      btnB.classList.add('active');
+    });
+    btnB.addEventListener('mouseup', () => {
+      inputState.dash = false;
+      btnB.classList.remove('active');
+      if (Date.now() - bPressTime < 260) {
+        handleActionB();
+      }
+    });
+
+    function handleActionB() {
+      if (gameState.dialogue.active || gameState.minigameActive) return;
+      if (gameState.bagOpen) {
+        closeBagModal();
+      } else {
+        openBagModal();
+      }
+    }
+
+    const btnA = document.getElementById('btn-a');
+    btnA.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      btnA.classList.add('active');
+      handleActionA();
+    }, { passive: false });
+    btnA.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      btnA.classList.remove('active');
+    }, { passive: false });
+    btnA.addEventListener('mousedown', () => {
+      btnA.classList.add('active');
+      handleActionA();
+    });
+    btnA.addEventListener('mouseup', () => btnA.classList.remove('active'));
+
+    // キャンバス直接タップでも会話進行や調査が可能
+    document.getElementById('game-canvas').addEventListener('click', () => {
+      if (gameState.dialogue.active) {
+        advanceDialogue();
+      }
+    });
+
+    /**
+     * ============================================================================
+     * 11. メインゲームループ（移動・衝突判定・描画）
+     * ============================================================================
+     */
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const container = document.getElementById('canvas-container');
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function updateGame() {
+      gameState.frameCount++;
+
+      // タイプライターテキスト更新
+      if (gameState.dialogue.active) {
+        const d = gameState.dialogue;
+        const fullText = d.pages[d.pageIndex];
+        if (d.charIndex < fullText.length && gameState.frameCount % 2 === 0) {
+          d.charIndex++;
+          d.displayedText = fullText.slice(0, d.charIndex);
+          document.getElementById('dialogue-text').textContent = d.displayedText;
+          if (d.charIndex % 3 === 0) sound.playBlip();
+        }
+        return;
+      }
+
+      if (gameState.bagOpen || gameState.minigameActive) return;
+
+      // 移動ベクトル計算
+      let dx = 0;
+      let dy = 0;
+      if (inputState.up) { dy -= 1; gameState.player.dir = 'up'; }
+      if (inputState.down) { dy += 1; gameState.player.dir = 'down'; }
+      if (inputState.left) { dx -= 1; gameState.player.dir = 'left'; }
+      if (inputState.right) { dx += 1; gameState.player.dir = 'right'; }
+
+      if (dx !== 0 || dy !== 0) {
+        const len = Math.hypot(dx, dy);
+        dx /= len;
+        dy /= len;
+
+        // 体重が増えると少しゆったり歩くが、ダッシュでカバーできるコミカル仕様
+        const weightPenalty = Math.max(0.75, 1 - (gameState.weight - 88) * 0.015);
+        const baseSpeed = 3.1 * weightPenalty;
+        const speed = inputState.dash ? baseSpeed * 1.55 : baseSpeed;
+
+        const nextX = gameState.player.x + dx * speed;
+        const nextY = gameState.player.y + dy * speed;
+        const hitRadius = TILE_SIZE * 0.28;
+
+        // X軸衝突判定
+        if (canMoveTo(nextX, gameState.player.y, hitRadius)) {
+          gameState.player.x = nextX;
+        }
+        // Y軸衝突判定
+        if (canMoveTo(gameState.player.x, nextY, hitRadius)) {
+          gameState.player.y = nextY;
+        }
+
+        gameState.player.moving = true;
+        gameState.player.frame += inputState.dash ? 1.6 : 1;
+      } else {
+        gameState.player.moving = false;
+        gameState.player.frame = 0;
+      }
+
+      // 現在エリア名の自動更新
+      updateCurrentAreaName();
+    }
+
+    function canMoveTo(x, y, r) {
+      const points = [
+        [x - r, y - r * 0.5],
+        [x + r, y - r * 0.5],
+        [x - r, y + r],
+        [x + r, y + r]
+      ];
+      for (const [px, py] of points) {
+        const c = Math.floor(px / TILE_SIZE);
+        const row = Math.floor(py / TILE_SIZE);
+        if (!isTileWalkable(c, row)) return false;
+      }
+      // NPCとの重なり防止
+      for (const npc of npcs) {
+        const nx = npc.col * TILE_SIZE;
+        const ny = npc.row * TILE_SIZE;
+        if (Math.hypot(x - nx, y - ny) < TILE_SIZE * 0.65) return false;
+      }
+      return true;
+    }
+
+    function updateCurrentAreaName() {
+      const row = Math.floor(gameState.player.y / TILE_SIZE);
+      const col = Math.floor(gameState.player.x / TILE_SIZE);
+      const areaEl = document.getElementById('hud-area-name');
+      if (row <= 4) {
+        areaEl.textContent = '🌸 ウンチェの待つ花の丘';
+      } else if (row >= 14 && row <= 15) {
+        areaEl.textContent = '🌉 せせらぎの木の橋';
+      } else if (row >= 16) {
+        areaEl.textContent = '🍀 南の公園＆花畑エリア';
+      } else if (col <= 7) {
+        areaEl.textContent = '🥐 スイーツ＆パン屋通り';
+      } else {
+        areaEl.textContent = '📍 ほのぼのタウン中央広場';
+      }
+    }
+
+    function drawTile(col, row, t) {
+      const x = col * TILE_SIZE;
+      const y = row * TILE_SIZE;
+
+      if (t === 0 || t === 2 || t === 3 || t === 9) {
+        // 基本の草原
+        ctx.fillStyle = (col + row) % 2 === 0 ? '#7ec850' : '#74be47';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+      }
+
+      if (t === 1) {
+        // 石畳の道
+        ctx.fillStyle = '#e7d8c1';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.strokeStyle = '#cbb89d';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x + 2, y + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+      } else if (t === 2) {
+        // 温かみのある丸い木
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(x + TILE_SIZE * 0.4, y + TILE_SIZE * 0.55, TILE_SIZE * 0.2, TILE_SIZE * 0.35);
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath();
+        ctx.arc(x + TILE_SIZE * 0.5, y + TILE_SIZE * 0.42, TILE_SIZE * 0.38, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.arc(x + TILE_SIZE * 0.44, y + TILE_SIZE * 0.35, TILE_SIZE * 0.24, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (t === 3) {
+        // 可愛い花畑
+        const colors = ['#f472b6', '#fde047', '#ffffff'];
+        for (let i = 0; i < 3; i++) {
+          ctx.fillStyle = colors[(col + row + i) % 3];
+          ctx.beginPath();
+          ctx.arc(x + 11 + i * 11, y + 14 + ((i * 9) % 18), 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (t === 4) {
+        // キラキラ水辺
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.strokeStyle = '#bae6fd';
+        ctx.lineWidth = 1.5;
+        const wave = Math.sin(gameState.frameCount * 0.06 + col) * 3;
+        ctx.beginPath();
+        ctx.moveTo(x + 8, y + 20 + wave);
+        ctx.lineTo(x + 28, y + 20 + wave);
+        ctx.stroke();
+      } else if (t === 5) {
+        // 可愛いお店の壁
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.strokeStyle = '#d97706';
+        ctx.strokeRect(x, y, TILE_SIZE, TILE_SIZE);
+      } else if (t === 6) {
+        // 赤い屋根
+        ctx.fillStyle = '#e11d48';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#fda4af';
+        ctx.fillRect(x + 4, y + 4, TILE_SIZE - 8, 6);
+      } else if (t === 7) {
+        // 木の橋
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, y + 3, TILE_SIZE, TILE_SIZE - 6);
+      } else if (t === 8) {
+        // ウンチェの丘のピンク広場タイル
+        ctx.fillStyle = (col + row) % 2 === 0 ? '#fbcfe8' : '#f9a8d4';
+        ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+      } else if (t === 9) {
+        // 案内看板
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(x + 19, y + 22, 6, 16);
+        ctx.fillStyle = '#fcd34d';
+        ctx.fillRect(x + 8, y + 8, 28, 18);
+        ctx.strokeStyle = '#78350f';
+        ctx.strokeRect(x + 8, y + 8, 28, 18);
+      }
+    }
+
+    function drawGame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // カメラ位置（主人公中心＆マップ端クランプ）
+      const mapW = MAP_COLS * TILE_SIZE;
+      const mapH = MAP_ROWS * TILE_SIZE;
+      let camX = gameState.player.x - canvas.width / 2;
+      let camY = gameState.player.y - canvas.height / 2;
+      camX = Math.max(0, Math.min(mapW - canvas.width, camX));
+      camY = Math.max(0, Math.min(mapH - canvas.height, camY));
+
+      // 画面よりマップが小さい場合は中央寄せ
+      if (mapW < canvas.width) camX = -(canvas.width - mapW) / 2;
+      if (mapH < canvas.height) camY = -(canvas.height - mapH) / 2;
+
+      ctx.save();
+      ctx.translate(-camX, -camY);
+
+      // 1. タイルマップ描画
+      for (let r = 0; r < MAP_ROWS; r++) {
+        for (let c = 0; c < MAP_COLS; c++) {
+          drawTile(c, r, mapGrid[r][c]);
+        }
+      }
+
+      // 2. 落ちている探索アイテム（キラキラ）描画
+      fieldPickups.forEach(item => {
+        if (item.collected) return;
+        const ix = (item.col + 0.5) * TILE_SIZE;
+        const iy = (item.row + 0.5) * TILE_SIZE;
+        const pulse = 7 + Math.sin(gameState.frameCount * 0.12) * 3;
+
+        ctx.fillStyle = item.sparkleColor;
+        ctx.beginPath();
+        ctx.arc(ix, iy, pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('✨', ix, iy);
+      });
+
+      // 3. Yソートでキャラクター描画（奥から手前へ）
+      const entities = [
+        ...npcs.map(n => ({
+          type: 'npc',
+          id: n.id,
+          name: n.name,
+          x: n.col * TILE_SIZE,
+          y: n.row * TILE_SIZE,
+          frame: gameState.frameCount
+        })),
+        {
+          type: 'player',
+          id: 'yunyun',
+          name: 'ゆんゆん丸',
+          x: gameState.player.x,
+          y: gameState.player.y,
+          frame: gameState.player.moving ? gameState.player.frame : 0
+        }
+      ];
+
+      entities.sort((a, b) => a.y - b.y);
+
+      entities.forEach(ent => {
+        const spriteSize = ent.id === 'watakun' ? TILE_SIZE * 1.15 : TILE_SIZE * 1.05;
+        drawCharacterSprite(
+          ctx,
+          ent.id,
+          ent.x,
+          ent.y,
+          spriteSize,
+          ent.frame,
+          ent.id === 'yunyun' ? gameState.auraLevel : 1
+        );
+
+        // 頭上の名前プレート
+        ctx.font = 'bold 11px "M PLUS Rounded 1c", sans-serif';
+        ctx.textAlign = 'center';
+        const label = ent.id === 'watakun' ? '👑わた君✨' : ent.name;
+        const textW = ctx.measureText(label).width + 10;
+
+        ctx.fillStyle = ent.id === 'watakun' ? 'rgba(219, 39, 119, 0.85)' : 'rgba(15, 23, 42, 0.72)';
+        ctx.beginPath();
+        ctx.roundRect(ent.x - textW / 2, ent.y - spriteSize * 0.78, textW, 16, 6);
+        ctx.fill();
+
+        ctx.fillStyle = ent.id === 'watakun' ? '#fef08a' : '#ffffff';
+        ctx.fillText(label, ent.x, ent.y - spriteSize * 0.78 + 12);
+
+        // 近くにいるNPCには「！」吹き出し表示
+        if (ent.type === 'npc') {
+          const dist = Math.hypot(gameState.player.x - ent.x, gameState.player.y - ent.y);
+          if (dist <= TILE_SIZE * 1.45) {
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.arc(ent.x, ent.y - spriteSize * 1.05, 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#78350f';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.fillText('💬', ent.x, ent.y - spriteSize * 1.05 + 4);
+          }
+        }
+      });
+
+      ctx.restore();
+    }
+
+    function gameLoop() {
+      if (gameState.screen === 'game') {
+        updateGame();
+        drawGame();
+      }
+      requestAnimationFrame(gameLoop);
+    }
+
+    /**
+     * ============================================================================
+     * 12. UIボタンイベント初期化
+     * ============================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderStaticPreviews();
+
+      // サウンド切替ボタン（タイトル＆HUD）
+      const updateSoundIcons = (on) => {
+        document.getElementById('title-sound-icon').textContent = on ? '🔊' : '🔇';
+        document.getElementById('hud-sound-icon').textContent = on ? '🔊' : '🔇';
+      };
+
+      document.getElementById('title-sound-btn').addEventListener('click', () => {
+        const on = sound.toggle();
+        updateSoundIcons(on);
+      });
+
+      document.getElementById('hud-sound-btn').addEventListener('click', () => {
+        const on = sound.toggle();
+        updateSoundIcons(on);
+      });
+
+      // 冒険スタートボタン
+      document.getElementById('start-game-btn').addEventListener('click', () => {
+        sound.init();
+        sound.playConfirm();
+        gameState.screen = 'game';
+        document.getElementById('title-screen').classList.add('hidden');
+        const gs = document.getElementById('game-screen');
+        gs.classList.remove('hidden');
+        gs.classList.add('flex');
+        resizeCanvas();
+        updateHUD();
+        sound.startBgm();
+
+        // オープニング導入メッセージ
+        openDialogue({
+          speaker: 'ゆんゆん丸',
+          charId: 'yunyun',
+          pages: [
+            '「ぼくはゆんゆん丸！ちょっと太ってるけど、誰かを笑顔にするのが大好きなんだ！」',
+            '「まずは広場のキラキラした人（わた君）や街のみんなに話しかけて、優しさハートを集めよう！」'
+          ]
+        });
+      });
+
+      // もちものボタン
+      document.getElementById('hud-bag-btn').addEventListener('click', openBagModal);
+      document.getElementById('close-bag-btn').addEventListener('click', closeBagModal);
+
+      // ブリンソンのじゃんけんミニゲームボタン
+      document.querySelectorAll('.mg-hand-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const playerHand = btn.dataset.hand;
+          const hands = ['rock', 'scissors', 'paper'];
+          const handNames = { rock: '✊ グー', scissors: '✌️ チョキ', paper: '🖐️ パー' };
+          // 優しさオーラが高いと勝ちやすいコミカル補正
+          let cpuHand = hands[Math.floor(Math.random() * 3)];
+          if (gameState.auraLevel >= 2 && Math.random() < 0.45) {
+            if (playerHand === 'rock') cpuHand = 'scissors';
+            if (playerHand === 'scissors') cpuHand = 'paper';
+            if (playerHand === 'paper') cpuHand = 'rock';
+          }
+
+          const statusEl = document.getElementById('mg-status');
+          if (playerHand === cpuHand) {
+            sound.playBlip();
+            statusEl.textContent = `あいこだ！（相手：${handNames[cpuHand]}）もう一回勝負！`;
+          } else if (
+            (playerHand === 'rock' && cpuHand === 'scissors') ||
+            (playerHand === 'scissors' && cpuHand === 'paper') ||
+            (playerHand === 'paper' && cpuHand === 'rock')
+          ) {
+            // 勝利！
+            sound.playHeart();
+            statusEl.textContent = `大勝利！！（相手：${handNames[cpuHand]}）`;
+            setTimeout(() => {
+              document.getElementById('minigame-modal').classList.add('hidden');
+              gameState.minigameActive = false;
+              gameState.quests.brinsonDone = true;
+              openDialogue({
+                speaker: 'ブリンソン',
+                charId: 'brinson',
+                pages: [
+                  '「ぐおおっ！見事だゆんゆん丸！！お前の優しい拳に完敗だぜ！」',
+                  '「漢に二言はねえ！俺の『優しさハート』を全部持っていきな！！」'
+                ],
+                onComplete: () => addKindness(25)
+              });
+            }, 700);
+          } else {
+            sound.playTone(220, 'sawtooth', 0.2, 0.08);
+            statusEl.textContent = `おしい！負けた…（相手：${handNames[cpuHand]}）気合いを入れ直して再挑戦だ！`;
+          }
+        });
+      });
+
+      // リプレイボタン
+      document.getElementById('replay-btn').addEventListener('click', () => {
+        location.reload();
+      });
+
+      // ループ開始
+      requestAnimationFrame(gameLoop);
+    });
+  </script>
+</body>
+</html>
